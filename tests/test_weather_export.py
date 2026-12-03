@@ -1,5 +1,8 @@
 from datetime import datetime, timezone
 
+import pytest
+import requests
+
 from urban_analytics import weather_export
 from urban_analytics.weather_export import (
     AIR_QUALITY_FIELDS,
@@ -8,6 +11,7 @@ from urban_analytics.weather_export import (
     aqi_category,
     build_points,
     comfort,
+    fetch_with_retry,
     line_protocol,
     weather_group,
     write_lines,
@@ -95,3 +99,38 @@ def test_write_lines_batches_requests(monkeypatch):
     assert calls[0][0] == "https://influx.example/api/v2/write"
     assert calls[0][1] == {"bucket": "weather", "precision": "s"}
     assert calls[0][2] == "Token secret"
+
+
+class JsonResponse:
+    def __init__(self, status, payload=None):
+        self.status_code = status
+        self.payload = payload
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise requests.HTTPError(response=self)
+
+    def json(self):
+        return self.payload
+
+
+def test_fetch_retries_timeouts_and_server_errors():
+    answers = [requests.Timeout("handshake timed out"), JsonResponse(503), JsonResponse(200, {"ok": True})]
+    delays = []
+
+    def get(url, params, headers, timeout):
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    assert fetch_with_retry(get, "https://api.example", {}, sleep=delays.append) == {"ok": True}
+    assert delays == [15, 30]
+
+
+def test_fetch_does_not_retry_client_errors():
+    def get(url, params, headers, timeout):
+        return JsonResponse(400)
+
+    with pytest.raises(requests.HTTPError):
+        fetch_with_retry(get, "https://api.example", {}, sleep=lambda seconds: None)

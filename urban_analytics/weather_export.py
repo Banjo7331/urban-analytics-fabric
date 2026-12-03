@@ -1,6 +1,7 @@
 import argparse
 import logging
 import os
+import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
@@ -15,6 +16,9 @@ MEASUREMENT = "nyc_weather"
 LOCAL_ZONE = ZoneInfo("America/New_York")
 WRITE_BATCH_LINES = 5000
 TIMEOUT_SECONDS = 60
+MAX_ATTEMPTS = 4
+BACKOFF_SECONDS = 15
+RETRYABLE_STATUS = (429, 500, 502, 503, 504)
 WHO_PM25_DAILY_LIMIT = 15.0
 INTEGER_FIELDS = {
     "weather_code", "is_day", "humidity_pct", "cloud_cover_pct", "us_aqi",
@@ -220,9 +224,26 @@ def write_lines(lines: list[str], url: str, token: str, bucket: str, post=reques
         response.raise_for_status()
 
 
-def collect_points(past_days: int, get: Get = requests.get, now: datetime | None = None) -> list[dict]:
-    weather = fetch_json(get, FORECAST_API, location_params(WEATHER_FIELDS, past_days))
-    air = fetch_json(get, AIR_QUALITY_API, location_params(AIR_QUALITY_FIELDS, past_days))
+def fetch_with_retry(get: Get, url: str, params: dict, sleep=time.sleep) -> dict:
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            return fetch_json(get, url, params)
+        except (requests.ConnectionError, requests.Timeout) as error:
+            failure = error
+        except requests.HTTPError as error:
+            if error.response is None or error.response.status_code not in RETRYABLE_STATUS:
+                raise
+            failure = error
+        if attempt == MAX_ATTEMPTS:
+            raise failure
+        delay = BACKOFF_SECONDS * 2 ** (attempt - 1)
+        logging.warning("%s failed (%s), retry %s/%s in %s s", url, failure, attempt, MAX_ATTEMPTS - 1, delay)
+        sleep(delay)
+
+
+def collect_points(past_days: int, get: Get = requests.get, now: datetime | None = None, sleep=time.sleep) -> list[dict]:
+    weather = fetch_with_retry(get, FORECAST_API, location_params(WEATHER_FIELDS, past_days), sleep)
+    air = fetch_with_retry(get, AIR_QUALITY_API, location_params(AIR_QUALITY_FIELDS, past_days), sleep)
     return build_points(weather, air, now or datetime.now(timezone.utc))
 
 
