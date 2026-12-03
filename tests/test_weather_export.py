@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 import requests
@@ -86,8 +86,7 @@ def test_write_lines_batches_requests(monkeypatch):
     calls = []
 
     class Response:
-        def raise_for_status(self):
-            pass
+        ok = True
 
     def post(url, params, headers, data, timeout):
         calls.append((url, params, headers["Authorization"], data.decode().count("\n") + 1))
@@ -134,3 +133,21 @@ def test_fetch_does_not_retry_client_errors():
 
     with pytest.raises(requests.HTTPError):
         fetch_with_retry(get, "https://api.example", {}, sleep=lambda seconds: None)
+
+
+def test_points_older_than_retention_are_skipped():
+    later = datetime.fromtimestamp(SECOND_HOUR + 1800, tz=timezone.utc)
+
+    points = build_points(weather_payload(), air_payload(), later, retention=timedelta(hours=3))
+
+    assert {point["time"] for point in points} == {SECOND_HOUR}
+
+
+def test_write_error_contains_influx_message():
+    class Rejected:
+        ok = False
+        status_code = 400
+        text = '{"code":"invalid","message":"partial write: points beyond retention policy dropped=1"}'
+
+    with pytest.raises(requests.HTTPError, match="beyond retention"):
+        write_lines(["a 1"], "https://influx.example", "secret", "weather", post=lambda *args, **kwargs: Rejected())

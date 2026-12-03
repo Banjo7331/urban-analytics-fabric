@@ -3,7 +3,7 @@ import logging
 import os
 import time
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import requests
@@ -19,6 +19,7 @@ TIMEOUT_SECONDS = 60
 MAX_ATTEMPTS = 4
 BACKOFF_SECONDS = 15
 RETRYABLE_STATUS = (429, 500, 502, 503, 504)
+RETENTION_MARGIN = timedelta(hours=2)
 WHO_PM25_DAILY_LIMIT = 15.0
 INTEGER_FIELDS = {
     "weather_code", "is_day", "humidity_pct", "cloud_cover_pct", "us_aqi",
@@ -167,14 +168,15 @@ def enrich(location: Location, stamp: int, weather: dict, air: dict) -> dict:
     }
 
 
-def build_points(weather_payload, air_payload, now: datetime) -> list[dict]:
+def build_points(weather_payload, air_payload, now: datetime, retention: timedelta | None = None) -> list[dict]:
     cutoff = int(now.timestamp())
+    oldest = int((now - retention + RETENTION_MARGIN).timestamp()) if retention else 0
     points = []
     for location, weather_part, air_part in zip(LOCATIONS, as_list(weather_payload), as_list(air_payload)):
         weather_hours = hourly_by_time(weather_part, WEATHER_FIELDS)
         air_hours = hourly_by_time(air_part, AIR_QUALITY_FIELDS)
         for stamp, weather in sorted(weather_hours.items()):
-            if stamp > cutoff or weather.get("temperature_c") is None:
+            if not oldest <= stamp <= cutoff or weather.get("temperature_c") is None:
                 continue
             fields = enrich(location, stamp, weather, air_hours.get(stamp, {}))
             typed_fields = {name: typed(name, value) for name, value in fields.items()}
@@ -221,7 +223,8 @@ def write_lines(lines: list[str], url: str, token: str, bucket: str, post=reques
             data="\n".join(lines[start:start + WRITE_BATCH_LINES]).encode("utf-8"),
             timeout=TIMEOUT_SECONDS,
         )
-        response.raise_for_status()
+        if not response.ok:
+            raise requests.HTTPError(f"InfluxDB write failed ({response.status_code}): {response.text}", response=response)
 
 
 def fetch_with_retry(get: Get, url: str, params: dict, sleep=time.sleep) -> dict:
@@ -241,20 +244,28 @@ def fetch_with_retry(get: Get, url: str, params: dict, sleep=time.sleep) -> dict
         sleep(delay)
 
 
-def collect_points(past_days: int, get: Get = requests.get, now: datetime | None = None, sleep=time.sleep) -> list[dict]:
+def collect_points(
+    past_days: int,
+    get: Get = requests.get,
+    now: datetime | None = None,
+    sleep=time.sleep,
+    retention: timedelta | None = None,
+) -> list[dict]:
     weather = fetch_with_retry(get, FORECAST_API, location_params(WEATHER_FIELDS, past_days), sleep)
     air = fetch_with_retry(get, AIR_QUALITY_API, location_params(AIR_QUALITY_FIELDS, past_days), sleep)
-    return build_points(weather, air, now or datetime.now(timezone.utc))
+    return build_points(weather, air, now or datetime.now(timezone.utc), retention)
 
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Export enriched NYC weather to InfluxDB")
     parser.add_argument("--past-days", type=int, default=2)
+    parser.add_argument("--retention-days", type=int, default=30)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
-    lines = [line_protocol(point) for point in collect_points(args.past_days)]
+    points = collect_points(args.past_days, retention=timedelta(days=args.retention_days))
+    lines = [line_protocol(point) for point in points]
     logging.info("prepared %s points for %s locations", len(lines), len(LOCATIONS))
     if args.dry_run:
         print("\n".join(lines[:5]))
