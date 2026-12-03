@@ -77,6 +77,10 @@ pytest
 5. Build `daily_refresh` as in `fabric/pipelines/daily_refresh.json` and schedule it.
 6. Semantic model on `wh_analytics` (Direct Lake), measures from `fabric/powerbi/measures.dax`.
 
+## Integrations
+
+Grafana (weather in InfluxDB Cloud), Great Expectations with a Telegram bot, and a Power Automate flow on Dropbox exports: see [integrations/README.md](integrations/README.md).
+
 ## Documentation
 
 - [Data dictionary](docs/data_dictionary.md)

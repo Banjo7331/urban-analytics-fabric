@@ -1,0 +1,25 @@
+name: weather export
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      past_days:
+        description: Days of history to (re)load
+        default: "2"
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install .
+      - run: python -m urban_analytics.weather_export --past-days "${{ inputs.past_days || '2' }}"
+        env:
+          INFLUX_URL: ${{ secrets.INFLUX_URL }}
+          INFLUX_TOKEN: ${{ secrets.INFLUX_TOKEN }}
+          INFLUX_BUCKET: ${{ secrets.INFLUX_BUCKET }}

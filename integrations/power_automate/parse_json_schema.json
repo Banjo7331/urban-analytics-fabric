@@ -1,0 +1,137 @@
+{
+  "type": "object",
+  "properties": {
+    "dataset": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string"
+    },
+    "period": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        }
+      }
+    },
+    "locations": {
+      "type": "integer"
+    },
+    "row_count": {
+      "type": "integer"
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "min_temperature_c": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_temperature_c": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_us_aqi": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "hours_with_precipitation": {
+          "type": "integer"
+        }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "time": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "borough": {
+            "type": "string"
+          },
+          "temperature_c": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "apparent_temperature_c": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "humidity_pct": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "precipitation_mm": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "wind_speed_kmh": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "weather_group": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "comfort": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pm25_ugm3": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "no2_ugm3": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "us_aqi": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "aqi_category": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
