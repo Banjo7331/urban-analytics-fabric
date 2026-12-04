@@ -77,7 +77,7 @@
     {
       "id": 1,
       "type": "stat",
-      "title": "Temperature",
+      "title": "",
       "datasource": {
         "type": "influxdb",
         "uid": "${DS_INFLUXDB}"
@@ -86,7 +86,7 @@
         "x": 0,
         "y": 0,
         "w": 4,
-        "h": 4
+        "h": 5
       },
       "targets": [
         {
@@ -107,6 +107,7 @@
         "defaults": {
           "unit": "celsius",
           "decimals": 1,
+          "displayName": "Temperature",
           "color": {
             "mode": "thresholds"
           },
@@ -144,14 +145,14 @@
         },
         "colorMode": "background",
         "graphMode": "area",
-        "textMode": "value",
+        "textMode": "value_and_name",
         "justifyMode": "center"
       }
     },
     {
       "id": 2,
       "type": "stat",
-      "title": "Feels like",
+      "title": "",
       "datasource": {
         "type": "influxdb",
         "uid": "${DS_INFLUXDB}"
@@ -160,7 +161,7 @@
         "x": 4,
         "y": 0,
         "w": 4,
-        "h": 4
+        "h": 5
       },
       "targets": [
         {
@@ -181,6 +182,7 @@
         "defaults": {
           "unit": "celsius",
           "decimals": 1,
+          "displayName": "Feels like",
           "color": {
             "mode": "thresholds"
           },
@@ -218,14 +220,14 @@
         },
         "colorMode": "background",
         "graphMode": "area",
-        "textMode": "value",
+        "textMode": "value_and_name",
         "justifyMode": "center"
       }
     },
     {
       "id": 3,
       "type": "stat",
-      "title": "Humidity",
+      "title": "",
       "datasource": {
         "type": "influxdb",
         "uid": "${DS_INFLUXDB}"
@@ -234,7 +236,7 @@
         "x": 8,
         "y": 0,
         "w": 4,
-        "h": 4
+        "h": 5
       },
       "targets": [
         {
@@ -255,6 +257,7 @@
         "defaults": {
           "unit": "percent",
           "decimals": 1,
+          "displayName": "Humidity",
           "color": {
             "mode": "thresholds"
           },
@@ -280,14 +283,14 @@
         },
         "colorMode": "background",
         "graphMode": "area",
-        "textMode": "value",
+        "textMode": "value_and_name",
         "justifyMode": "center"
       }
     },
     {
       "id": 4,
       "type": "stat",
-      "title": "Wind gusts",
+      "title": "",
       "datasource": {
         "type": "influxdb",
         "uid": "${DS_INFLUXDB}"
@@ -296,7 +299,7 @@
         "x": 12,
         "y": 0,
         "w": 4,
-        "h": 4
+        "h": 5
       },
       "targets": [
         {
@@ -317,6 +320,7 @@
         "defaults": {
           "unit": "velocitykmh",
           "decimals": 1,
+          "displayName": "Wind gusts",
           "color": {
             "mode": "thresholds"
           },
@@ -350,14 +354,14 @@
         },
         "colorMode": "background",
         "graphMode": "area",
-        "textMode": "value",
+        "textMode": "value_and_name",
         "justifyMode": "center"
       }
     },
     {
       "id": 5,
       "type": "stat",
-      "title": "US AQI",
+      "title": "",
       "datasource": {
         "type": "influxdb",
         "uid": "${DS_INFLUXDB}"
@@ -366,7 +370,7 @@
         "x": 16,
         "y": 0,
         "w": 4,
-        "h": 4
+        "h": 5
       },
       "targets": [
         {
@@ -387,6 +391,7 @@
         "defaults": {
           "unit": "none",
           "decimals": 1,
+          "displayName": "US AQI",
           "color": {
             "mode": "thresholds"
           },
@@ -428,14 +433,14 @@
         },
         "colorMode": "background",
         "graphMode": "area",
-        "textMode": "value",
+        "textMode": "value_and_name",
         "justifyMode": "center"
       }
     },
     {
       "id": 6,
       "type": "stat",
-      "title": "PM2.5",
+      "title": "",
       "datasource": {
         "type": "influxdb",
         "uid": "${DS_INFLUXDB}"
@@ -444,7 +449,7 @@
         "x": 20,
         "y": 0,
         "w": 4,
-        "h": 4
+        "h": 5
       },
       "targets": [
         {
@@ -465,6 +470,7 @@
         "defaults": {
           "unit": "conμgm3",
           "decimals": 1,
+          "displayName": "PM2.5",
           "color": {
             "mode": "thresholds"
           },
@@ -502,7 +508,7 @@
         },
         "colorMode": "background",
         "graphMode": "area",
-        "textMode": "value",
+        "textMode": "value_and_name",
         "justifyMode": "center"
       }
     },
@@ -516,7 +522,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 4,
+        "y": 5,
         "w": 12,
         "h": 8
       },
@@ -567,7 +573,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 4,
+        "y": 5,
         "w": 12,
         "h": 8
       },
@@ -665,7 +671,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 12,
+        "y": 13,
         "w": 12,
         "h": 8
       },
@@ -716,7 +722,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 12,
+        "y": 13,
         "w": 12,
         "h": 8
       },
@@ -784,7 +790,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 20,
+        "y": 21,
         "w": 8,
         "h": 8
       },
@@ -805,7 +811,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "h"
+          "unit": "suffix: h"
         },
         "overrides": []
       },
@@ -839,7 +845,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 20,
+        "y": 21,
         "w": 8,
         "h": 8
       },
@@ -860,7 +866,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "h"
+          "unit": "suffix: h"
         },
         "overrides": []
       },
@@ -894,7 +900,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 20,
+        "y": 21,
         "w": 8,
         "h": 8
       },
@@ -915,7 +921,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "h"
+          "unit": "suffix: h"
         },
         "overrides": []
       },
@@ -949,7 +955,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 28,
+        "y": 29,
         "w": 12,
         "h": 9
       },
@@ -969,13 +975,37 @@
         }
       ],
       "fieldConfig": {
-        "defaults": {
-          "unit": "conμgm3"
-        },
-        "overrides": []
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PM2.5"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "conμgm3"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "NO2"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "conμgm3"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "xField": "hour",
+        "xTickLabelRotation": 0,
         "legend": {
           "displayMode": "list",
           "placement": "bottom"
@@ -995,7 +1025,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 28,
+        "y": 29,
         "w": 12,
         "h": 9
       },
@@ -1018,9 +1048,34 @@
         "defaults": {
           "custom": {
             "align": "auto"
-          }
+          },
+          "decimals": 1
         },
         "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "max AQI"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "hours"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
           {
             "matcher": {
               "id": "byName",
