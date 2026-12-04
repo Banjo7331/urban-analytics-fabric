@@ -11,3 +11,4 @@ derby.log
 integrations/**/data/
 gx/
 data/
+.venv/

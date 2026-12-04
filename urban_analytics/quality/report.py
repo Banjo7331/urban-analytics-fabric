@@ -20,6 +20,8 @@ def short(value) -> str:
         return f"{value:,.2f}"
     if isinstance(value, dict) and "quantiles" in value:
         return ", ".join(f"p{round(q * 100)}={short(v)}" for q, v in zip(value["quantiles"], value["values"]))
+    if isinstance(value, (list, tuple)) and value and all(isinstance(item, (list, tuple)) for item in value):
+        return ", ".join(f"({short(item)})" for item in value)
     if isinstance(value, (list, tuple)):
         return ", ".join(short(item) for item in value) if len(value) <= MAX_LISTED_VALUES else f"{len(value)} values"
     return str(value)
@@ -32,7 +34,8 @@ def evidence(outcome: Outcome) -> str:
         sample = f"; e.g. {short(outcome.sample)}" if outcome.sample else ""
         share = outcome.unexpected_percent
         share_text = "<0.01" if share < 0.01 else f"{share:.2f}"
-        return f"{outcome.unexpected_count:,} rows ({share_text} %){sample}"
+        rows = "row" if outcome.unexpected_count == 1 else "rows"
+        return f"{outcome.unexpected_count:,} {rows} ({share_text} %){sample}"
     if outcome.observed is not None:
         return f"observed {short(outcome.observed)}"
     return ""

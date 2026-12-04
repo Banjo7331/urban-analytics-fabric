@@ -31,6 +31,10 @@ Setup:
 
 Local run: `python -m urban_analytics.weather_export --dry-run`.
 
+![Grafana dashboard](../docs/images/integrations/grafana_dashboard.png)
+
+![Hourly export in GitHub Actions](../docs/images/integrations/weather_export_actions.png)
+
 ## Great Expectations
 
 Suites in `urban_analytics/quality/suites.py` check the raw sources of the project for one month:
@@ -50,15 +54,41 @@ python -m urban_analytics.quality.bot
 
 In Telegram: `/check` → choose a dataset, or `/check 2024-03` for another month.
 
+The taxi suite fails on real TLC data, and each failure is a known issue that silver already rejects:
+
+| Check | January 2024 | Cause |
+|---|---|---|
+| Fare between 0 and 1000 USD | 37,455 rows (1.26 %) | refunds and corrections are stored as trips with negative amounts |
+| Total amount covers the fare | 35,339 rows (1.19 %) | the same reversals, surcharges are negative too |
+| Pickups belong to the month | 18 rows | trips that started before midnight on 31 December |
+| passenger_count filled in | 140,162 nulls (4.73 %) | the field is missing for part of the trips |
+
+| Taxi trips | Weather |
+|---|---|
+| ![Telegram taxi trips](../docs/images/integrations/telegram_taxi_trips.png) | ![Telegram weather](../docs/images/integrations/telegram_weather.png) |
+
+![Great Expectations Data Docs](../docs/images/integrations/gx_data_docs.png)
+
 ## Power Automate
 
 `python -m urban_analytics.dropbox_export --days 1` builds a JSON file with the enriched hourly weather of the last day (newest rows first, with a summary block) and uploads it to Dropbox through the API (`/2/files/upload`). Credentials: `DROPBOX_ACCESS_TOKEN`, or `DROPBOX_APP_KEY`, `DROPBOX_APP_SECRET` and `DROPBOX_REFRESH_TOKEN`. `--save-to <folder>` writes the file locally instead.
 
-Cloud flow:
+Cloud flow `Weather export notification`:
 
 1. **Dropbox – When a file is created**, folder `/Apps/<app name>/exports`.
 2. **Parse JSON**, content `json(base64ToString(triggerBody()?['$content']))`, schema `integrations/power_automate/parse_json_schema.json`.
 3. **Select** from `take(body('Parse_JSON')?['rows'], 5)`: time, location, temperature, weather, AQI.
 4. **Create HTML table** from the Select output.
-5. **Gmail – Send email (V2)** to the admins, subject `NYC weather export @{formatDateTime(body('Parse_JSON')?['generated_at'], 'yyyy-MM-dd HH:mm')} UTC`, body with the summary and the table.
-6. **Notifications – Send me a mobile notification** with the file name, row count and max AQI.
+5. **SMTP – Send Email (V3)** through `smtp.gmail.com:587` with a Google app password, subject `NYC weather export <date> UTC`, HTML body with the summary and the table.
+6. **Microsoft Teams – Post message in a chat or channel** (Flow bot), which reaches the admin's phone as a Teams push notification.
+
+Two deviations from the brief, both forced by the platform:
+
+- The Gmail connector on a consumer @gmail.com account may only be combined with Google services and a short list of Microsoft ones; a flow that also uses Dropbox is saved disabled. The email is therefore sent from the same Gmail account over SMTP.
+- The Power Automate mobile app was retired on 31 August 2026, so *Send me a mobile notification* no longer delivers anything. Microsoft's suggested replacement, a Teams message from the Flow bot, is used instead.
+
+![Flow run](../docs/images/integrations/power_automate_run.png)
+
+| Email | Teams notification |
+|---|---|
+| ![Email](../docs/images/integrations/power_automate_email.png) | ![Teams](../docs/images/integrations/power_automate_teams.png) |

@@ -48,7 +48,7 @@ def load_taxi_trips(month: str, data_dir: Path) -> pd.DataFrame:
 
 
 def load_taxi_zones(month: str, data_dir: Path) -> pd.DataFrame:
-    return pd.read_csv(download(TLC_ZONES_URL, data_dir / "taxi_zone_lookup.csv"))
+    return pd.read_csv(download(TLC_ZONES_URL, data_dir / "taxi_zone_lookup.csv"), keep_default_na=False, na_values=[""])
 
 
 def load_weather(month: str, data_dir: Path) -> pd.DataFrame:

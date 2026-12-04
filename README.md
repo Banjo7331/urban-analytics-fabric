@@ -79,7 +79,13 @@ pytest
 
 ## Integrations
 
-Grafana (weather in InfluxDB Cloud), Great Expectations with a Telegram bot, and a Power Automate flow on Dropbox exports: see [integrations/README.md](integrations/README.md).
+| Integration | What it does |
+|---|---|
+| Grafana | GitHub Actions job exports enriched hourly NYC weather and air quality to InfluxDB Cloud every hour; Grafana Cloud dashboard on top |
+| Great Expectations | data quality suites for taxi trips, zones and weather; a Telegram bot runs them on `/check` and replies with a summary and an HTML report |
+| Power Automate | JSON export uploaded to Dropbox through the API; a cloud flow parses it, emails the admins and posts a Teams notification |
+
+Setup and screenshots: [integrations/README.md](integrations/README.md).
 
 ## Documentation
 
