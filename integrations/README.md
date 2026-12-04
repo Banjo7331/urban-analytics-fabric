@@ -33,8 +33,6 @@ Local run: `python -m urban_analytics.weather_export --dry-run`.
 
 ![Grafana dashboard](../docs/images/integrations/grafana_dashboard.png)
 
-![Hourly export in GitHub Actions](../docs/images/integrations/weather_export_actions.png)
-
 ## Great Expectations
 
 Suites in `urban_analytics/quality/suites.py` check the raw sources of the project for one month:
@@ -63,9 +61,7 @@ The taxi suite fails on real TLC data, and each failure is a known issue that si
 | Pickups belong to the month | 18 rows | trips that started before midnight on 31 December |
 | passenger_count filled in | 140,162 nulls (4.73 %) | the field is missing for part of the trips |
 
-| Taxi trips | Weather |
-|---|---|
-| ![Telegram taxi trips](../docs/images/integrations/telegram_taxi_trips.png) | ![Telegram weather](../docs/images/integrations/telegram_weather.png) |
+<img src="../docs/images/integrations/telegram_check_all.png" alt="Telegram bot" width="480">
 
 ![Great Expectations Data Docs](../docs/images/integrations/gx_data_docs.png)
 
