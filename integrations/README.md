@@ -19,7 +19,7 @@ An hourly GitHub Actions job (`.github/workflows/weather_export.yml`) reads hour
 | `pm25_who_ratio` | PM2.5 / WHO daily guideline (15 µg/m³) |
 | `is_precipitating`, `local_hour`, `local_weekday`, `is_weekend` | New York local time, for daily profiles |
 
-Each run reloads the last two days; points are keyed by location and hour, so re-runs overwrite instead of duplicating.
+Each run reloads the last two days; points are keyed by location and hour, so re-runs overwrite instead of duplicating. GitHub delays or skips scheduled runs under load, and the two-day reload fills those gaps on the next run.
 
 Setup:
 
@@ -32,6 +32,8 @@ Setup:
 Local run: `python -m urban_analytics.weather_export --dry-run`.
 
 ![Grafana dashboard](../docs/images/integrations/grafana_dashboard.png)
+
+![Scheduled runs in GitHub Actions](../docs/images/integrations/weather_export_actions.png)
 
 ## Great Expectations
 
